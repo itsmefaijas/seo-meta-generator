@@ -1,0 +1,1 @@
+{ "name": "seo-meta-generator", "version": "1.0.0", "private": true, "description": "SEO, Open Graph, Twitter card and LocalBusiness JSON-LD generator with previews", "scripts": { "test": "node --test" }, "author": "Faijas Thacharakkal", "license": "MIT" }

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEO Meta Tag Generator — Open Graph, Twitter and JSON-LD</title>
+<meta name="description" content="Write a page title and description, see Google and WhatsApp/Facebook previews, and copy meta tags, Open Graph, Twitter cards and LocalBusiness JSON-LD for your site.">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="top"><h1>SEO Meta Tag Generator</h1><p>Meta tags, share cards and local business schema in one place</p></header>
+<main>
+<section class="card">
+  <h2>Page</h2>
+  <div class="row">
+    <label class="field">Page title<input id="title" value="Sample Garage Sohar | Car Service &amp; Repair"></label>
+    <label class="field">Site name<input id="siteName" value="Sample Garage"></label>
+  </div>
+  <label class="field">Description<textarea id="description">Trusted car service, AC repair and diagnostics in Sohar. Book on WhatsApp, open Saturday to Thursday.</textarea></label>
+  <div class="row">
+    <label class="field">Page URL<input id="url" value="https://example.com/"></label>
+    <label class="field">Share image URL (1200×630)<input id="image" placeholder="https://example.com/og.png"></label>
+    <label class="field">Locale<select id="locale"><option>en_US</option><option>en_GB</option><option>ar_AR</option><option>ml_IN</option><option>hi_IN</option></select></label>
+    <label class="field">X / Twitter handle<input id="twitter" placeholder="@yourbrand"></label>
+    <label class="field">Theme colour<input id="themeColor" type="color" value="#0b1f33"></label>
+    <label class="field">Robots<select id="robots"><option>index, follow</option><option>noindex, follow</option><option>noindex, nofollow</option></select></label>
+    <label class="field">Arabic version URL (optional)<input id="arUrl" placeholder="https://example.com/ar/"></label>
+  </div>
+  <ul class="checks" id="checks" aria-live="polite"></ul>
+</section>
+<section class="card">
+  <h2>Previews</h2>
+  <div class="serp" id="serp"><div class="u" id="sU"></div><div class="t" id="sT"></div><div class="d" id="sD"></div></div>
+  <br>
+  <div class="card2"><div class="img" id="cImg">No image</div><div class="b"><div class="s" id="cS"></div><div class="h" id="cH"></div><div class="p" id="cP"></div></div></div>
+</section>
+<section class="card">
+  <h2>Local business schema (optional)</h2>
+  <div class="row">
+    <label class="field"><span><input id="useLd" type="checkbox" checked> Add JSON-LD</span></label>
+    <label class="field">Type<select id="type"><option>LocalBusiness</option><option>AutoRepair</option><option>Restaurant</option><option>Store</option><option>ProfessionalService</option><option>BeautySalon</option><option>Dentist</option><option>Hotel</option></select></label>
+    <label class="field">Phone<input id="phone" placeholder="+968 …"></label>
+    <label class="field">Street<input id="street"></label>
+    <label class="field">City<input id="city" value="Sohar"></label>
+    <label class="field">Country code<input id="country" value="OM" maxlength="2"></label>
+    <label class="field">Latitude<input id="lat"></label><label class="field">Longitude<input id="lng"></label>
+    <label class="field">Price range<select id="priceRange"><option value="">—</option><option>$</option><option>$$</option><option>$$$</option></select></label>
+  </div>
+  <div class="row"><span>Open on:</span><span class="days" id="days"></span><label class="field">From<input id="open" type="time" value="08:00"></label><label class="field">To<input id="close" type="time" value="20:00"></label></div>
+  <label class="field">Social profiles (one per line)<textarea id="sameAs" placeholder="https://instagram.com/…"></textarea></label>
+</section>
+<section class="card">
+  <h2>Copy into &lt;head&gt;</h2>
+  <pre class="code" id="out"></pre>
+  <button class="primary" id="copy" type="button">Copy all</button>
+</section>
+</main>
+<footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/seo-meta-generator">Source on GitHub</a> · MIT</footer>
+<script src="seo.js"></script><script src="app.js"></script>
+</body></html>
