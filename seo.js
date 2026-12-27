@@ -55,5 +55,75 @@
     return out;
   }
   function truncate(s, n) { var a = Array.from(String(s || '')); return a.length > n ? a.slice(0, n - 1).join('').trim() + '…' : a.join(''); }
-  return { tags: tags, jsonLd: jsonLd, check: check, truncate: truncate, len: len, DAYS: DAYS };
+
+  function ldScript(o) { return '<script type="application/ld+json">\n' + JSON.stringify(o, null, 2).replace(/</g, '\\u003c') + '\n</script>'; }
+  /** FAQPage schema from [{ q, a }]. */
+  function faqLd(list) {
+    var items = (list || []).filter(function (x) { return x.q && x.a; });
+    if (!items.length) return '';
+    return ldScript({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map(function (x) { return { '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } }; }) });
+  }
+  /** BreadcrumbList schema from [{ name, url }]. */
+  function breadcrumbLd(items) {
+    var list = (items || []).filter(function (x) { return x.name && absolute(x.url); });
+    if (list.length < 2) return '';
+    return ldScript({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(function (x, i) { return { '@type': 'ListItem', position: i + 1, name: x.name, item: x.url }; }) });
+  }
+  // Rough widths in pixels at Google's 20px title font. Close enough to warn before a title is cut.
+  var NARROW = 'fijlrtI!|.,:;\'"()[] ', WIDE = 'mwMW@%', CAPS = 'ABCDEFGHKNOPQRSUVXYZ';
+  function pixelWidth(s) {
+    return Math.round(Array.from(String(s || '')).reduce(function (w, ch) {
+      if (NARROW.indexOf(ch) >= 0) return w + 6; if (WIDE.indexOf(ch) >= 0) return w + 16; if (CAPS.indexOf(ch) >= 0) return w + 13;
+      if (/[\u0600-\u06FF]/.test(ch)) return w + 9; if (/[\u0D00-\u0D7F]/.test(ch)) return w + 12; if (/\p{M}/u.test(ch)) return w;
+      return w + 10;
+    }, 0));
+  }
+  /** Where the focus keyword appears. */
+  function keywordCheck(f, keyword) {
+    var k = String(keyword || '').trim().toLowerCase(); if (!k) return [];
+    var slug = k.replace(/\s+/g, '-');
+    function has(s) { return String(s || '').toLowerCase().indexOf(k) >= 0; }
+    var url = String(f.url || '').toLowerCase();
+    return [
+      { where: 'title', ok: has(f.title), early: has(f.title) && String(f.title).toLowerCase().indexOf(k) < 30 },
+      { where: 'description', ok: has(f.description) },
+      { where: 'URL', ok: url.indexOf(slug) >= 0 || url.indexOf(k.replace(/\s+/g, '')) >= 0 }
+    ];
+  }
+  function metaContent(html, attr, key) {
+    var re = new RegExp('<meta\\b[^>]*\\b' + attr + '\\s*=\\s*["\']' + key.replace(/[:.]/g, '\\$&') + '["\'][^>]*>', 'i'), m = re.exec(html);
+    if (!m) return null; var c = /\bcontent\s*=\s*("([^"]*)"|'([^']*)')/i.exec(m[0]); return c ? (c[2] != null ? c[2] : c[3]) : '';
+  }
+  function decodeEnt(s) { return s == null ? s : String(s).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
+  /** Read the tags from a page's HTML source and list what is missing. */
+  function audit(html) {
+    var h = String(html || ''), t = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(h), can = /<link\b[^>]*rel=["']canonical["'][^>]*>/i.exec(h);
+    var f = {
+      title: t ? decodeEnt(t[1].trim()) : '', description: decodeEnt(metaContent(h, 'name', 'description') || ''),
+      url: can ? decodeEnt((/href=["']([^"']*)["']/i.exec(can[0]) || [])[1] || '') : '', image: decodeEnt(metaContent(h, 'property', 'og:image') || ''),
+      ogTitle: metaContent(h, 'property', 'og:title'), twitterCard: metaContent(h, 'name', 'twitter:card'), viewport: metaContent(h, 'name', 'viewport'),
+      robots: metaContent(h, 'name', 'robots'), lang: (/<html\b[^>]*\blang=["']([^"']+)["']/i.exec(h) || [])[1] || '', jsonLd: (h.match(/<script[^>]*application\/ld\+json/gi) || []).length,
+      h1: (h.match(/<h1\b/gi) || []).length
+    };
+    var issues = check(f).filter(function (x) { return x.level !== 'ok'; });
+    if (!f.ogTitle) issues.push({ level: 'warn', text: 'No og:title, so share cards fall back to the page title or nothing.' });
+    if (!f.twitterCard) issues.push({ level: 'warn', text: 'No twitter:card tag.' });
+    if (!f.viewport) issues.push({ level: 'error', text: 'No viewport tag, so phones show the desktop layout.' });
+    if (!f.lang) issues.push({ level: 'warn', text: 'The <html> tag has no lang attribute.' });
+    if (f.robots && /noindex/i.test(f.robots)) issues.push({ level: 'error', text: 'robots says noindex: Google will not list this page.' });
+    if (/<body/i.test(h) && f.h1 !== 1) issues.push({ level: 'warn', text: f.h1 ? 'The page has ' + f.h1 + ' main headings (h1); one is clearer.' : 'The page has no main heading (h1).' });
+    if (!f.jsonLd) issues.push({ level: 'warn', text: 'No structured data (JSON-LD).' });
+    return { found: f, issues: issues };
+  }
+  /** sitemap.xml for a list of page URLs. */
+  function sitemap(urls, lastmod) {
+    var list = (urls || []).map(function (u) { return String(u).trim(); }).filter(absolute);
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + list.map(function (u) { return '  <url>\n    <loc>' + attr(u) + '</loc>' + (lastmod ? '\n    <lastmod>' + lastmod + '</lastmod>' : '') + '\n  </url>'; }).join('\n') + (list.length ? '\n' : '') + '</urlset>\n';
+  }
+  function robotsTxt(siteUrl, blockAll) {
+    var base = String(siteUrl || '').replace(/\/+$/, '');
+    return 'User-agent: *\n' + (blockAll ? 'Disallow: /' : 'Allow: /') + '\n' + (absolute(base) ? '\nSitemap: ' + base + '/sitemap.xml\n' : '');
+  }
+
+  return { faqLd: faqLd, breadcrumbLd: breadcrumbLd, pixelWidth: pixelWidth, keywordCheck: keywordCheck, audit: audit, sitemap: sitemap, robotsTxt: robotsTxt, tags: tags, jsonLd: jsonLd, check: check, truncate: truncate, len: len, DAYS: DAYS };
 });

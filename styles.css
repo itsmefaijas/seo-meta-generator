@@ -101,3 +101,7 @@ pre.code{white-space:pre-wrap;word-break:break-all;font-size:.8rem;background:rg
 .card2 .b{padding:.5rem .7rem}.card2 .s{font-size:.75rem;text-transform:uppercase;opacity:.7}.card2 .h{font-weight:700}.card2 .p{font-size:.85rem;opacity:.85}
 ul.checks{list-style:none;padding:0}ul.checks li::before{margin-right:.4rem}li.ok::before{content:"✔";color:#2e8b57}li.warn::before{content:"⚠";color:#e67e22}li.error::before{content:"✘";color:#c0392b}
 .days label{margin-right:.4rem;font-size:.85rem}
+
+/* v3 features */
+#faq, #crumbs, #pages { min-height: 5rem; }
+#auditIn { min-height: 8rem; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; }

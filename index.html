@@ -31,6 +31,7 @@
     <label class="field">Robots<select id="robots"><option>index, follow</option><option>noindex, follow</option><option>noindex, nofollow</option></select></label>
     <label class="field">Arabic version URL (optional)<input id="arUrl" placeholder="https://example.com/ar/"></label>
   </div>
+  <div class="row"><label class="field">Focus keyword (optional)<input id="keyword" placeholder="car ac repair sohar"></label></div>
   <ul class="checks" id="checks" aria-live="polite"></ul>
 </section>
 <section class="card">
@@ -55,9 +56,28 @@
   <label class="field">Social profiles (one per line)<textarea id="sameAs" placeholder="https://instagram.com/…"></textarea></label>
 </section>
 <section class="card">
+  <h2>More structured data (optional)</h2>
+  <label class="field">FAQ: one per line, question | answer<textarea id="faq" placeholder="Are you open on Friday? | Yes, from 4 PM to 10 PM."></textarea></label>
+  <label class="field">Breadcrumb: one per line, name | full URL<textarea id="crumbs" placeholder="Home | https://example.com/&#10;AC repair | https://example.com/ac-repair/"></textarea></label>
+</section>
+<section class="card">
   <h2>Copy into &lt;head&gt;</h2>
   <pre class="code" id="out"></pre>
-  <button class="primary" id="copy" type="button">Copy all</button>
+  <div class="row"><button class="primary" id="copy" type="button">Copy all</button><button id="dlHead" type="button">Download head.html</button></div>
+</section>
+<section class="card">
+  <h2>Check an existing page</h2>
+  <p class="note">Open your page, choose View page source, copy it all and paste it here. Nothing is fetched or sent.</p>
+  <label class="field">Page source<textarea id="auditIn" spellcheck="false" placeholder="&lt;!doctype html&gt;…"></textarea></label>
+  <div class="row"><button class="primary" id="auditBtn" type="button">Check</button><button id="auditUse" type="button">Fill the form from it</button></div>
+  <p id="auditSum" aria-live="polite"></p>
+  <ul class="checks" id="auditList"></ul>
+</section>
+<section class="card">
+  <h2>sitemap.xml and robots.txt</h2>
+  <label class="field">Your page URLs, one per line<textarea id="pages" spellcheck="false" placeholder="https://example.com/&#10;https://example.com/services/"></textarea></label>
+  <div class="row"><label class="field"><span><input id="lastmod" type="checkbox" checked> Add today's date</span></label><button id="dlSitemap" type="button">Download sitemap.xml</button><button id="dlRobots" type="button">Download robots.txt</button></div>
+  <pre class="code" id="smOut"></pre>
 </section>
 </main>
 <footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/seo-meta-generator">Source on GitHub</a> · MIT · <a href="https://github.com/itsmefaijas">More projects</a></footer>
